@@ -1,0 +1,72 @@
+<div *ngIf="project">
+    <div class="card ui-card">
+        <div class="bar">Informations projet</div>
+        <div class="rows">
+            <div class="row">
+                <b>Nom</b><span>{{ project.name }}</span>
+            </div>
+            <div class="row">
+                <b>Client</b><span>{{ project.clientName ?? '—' }}</span>
+            </div>
+            <div class="row">
+                <b>Description</b><span>{{ project.description ?? '—' }}</span>
+            </div>
+            <div class="row">
+                <b>Statut</b><span>{{ project.status }}</span>
+            </div>
+            <div class="row">
+                <b>Date début</b><span>{{ project.startDate ?? '—' }}</span>
+            </div>
+            <div class="row">
+                <b>Date fin</b><span>{{ project.endDate ?? '—' }}</span>
+            </div>
+            <div class="row">
+                <b>Budget</b><span>{{ project.budget ?? '—' }}</span>
+            </div>
+            <div class="row">
+                <b>Créé le</b><span>{{ project.createdAt }}</span>
+            </div>
+            <div class="row">
+                <b>Modifié le</b><span>{{ project.updatedAt }}</span>
+            </div>
+            <div class="row">
+                <b>Départements assignés</b>
+                <span>{{ project.departments.length > 0 ? project.departments.length + ' département(s)' : 'Aucun' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATUS LIFECYCLE ACTIONS -->
+    <div class="card ui-card" style="margin-top: 1rem;">
+        <div class="bar">Actions</div>
+        <div class="action-block">
+            <p-button
+                *ngIf="project.status === 'DRAFT'"
+                icon="pi pi-check-circle"
+                label="Préparer le projet"
+                (onClick)="moveToReady()">
+            </p-button>
+           <p-button
+    *ngIf="project.status === 'READY'"
+    icon="pi pi-play"
+    label="Démarrer le projet"
+    severity="success"
+    (onClick)="startProject()">
+</p-button>
+<p-button
+    *ngIf="project.status === 'RUNNING'"
+    icon="pi pi-stop-circle"
+    label="Terminer le projet"
+    severity="danger"
+    (onClick)="endProject()">
+</p-button>
+            <span *ngIf="project.status === 'ENDED'" class="ended-label">
+                <i class="pi pi-lock"></i> Projet terminé
+            </span>
+        </div>
+    </div>
+
+    <div class="details-footer">
+        <p-button icon="pi pi-arrow-left" label="Retour" severity="danger" [outlined]="true" (onClick)="back()"></p-button>
+    </div>
+</div>

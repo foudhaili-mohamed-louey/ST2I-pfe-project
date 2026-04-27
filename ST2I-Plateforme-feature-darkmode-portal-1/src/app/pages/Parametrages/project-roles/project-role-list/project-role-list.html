@@ -1,0 +1,70 @@
+<p-toast></p-toast>
+<p-confirmDialog styleClass="custom-confirm"></p-confirmDialog>
+
+<div class="card ui-card">
+
+  <div class="bar">
+    Liste des rôles projet
+    <p-button
+      icon="pi pi-plus"
+      label="Ajouter"
+      severity="info"
+      (onClick)="goToCreate()"
+      class="add-btn">
+    </p-button>
+  </div>
+
+  <div class="block">
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Rechercher par nom..."
+        [(ngModel)]="searchTerm"
+        (input)="searchByName()" />
+    </div>
+
+    <table class="roles-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr *ngIf="loading">
+          <td colspan="3" class="loading">
+            <i class="pi pi-spin pi-spinner"></i> Chargement...
+          </td>
+        </tr>
+
+        <tr *ngIf="!loading && filteredRoles.length === 0">
+          <td colspan="3" class="loading">Aucun rôle trouvé.</td>
+        </tr>
+
+        <tr *ngFor="let role of filteredRoles">
+          <td>{{ role.id }}</td>
+          <td>{{ role.name }}</td>
+          <td class="actions">
+            <i class="pi pi-info-circle action info"
+               title="Détails"
+               (click)="goToDetails(role.id)">
+            </i>
+            <i class="pi pi-pencil action edit"
+               title="Modifier"
+               (click)="goToEdit(role.id)">
+            </i>
+            <i class="pi pi-trash action delete"
+               title="Supprimer"
+               (click)="deleteRole(role.id)">
+            </i>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+  </div>
+</div>

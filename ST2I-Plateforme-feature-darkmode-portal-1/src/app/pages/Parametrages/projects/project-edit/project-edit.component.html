@@ -1,0 +1,44 @@
+<div class="card ui-card">
+    <div class="bar">Modifier projet</div>
+
+    <div class="block">
+        <div class="block-title">Informations projet</div>
+
+        <div class="formgrid3">
+            <div class="field">
+                <label>Nom *</label>
+                <input pInputText class="w-full" [(ngModel)]="form.name" placeholder="Nom du projet" />
+            </div>
+
+            <div class="field">
+                <label>Client</label>
+                <input pInputText class="w-full" [(ngModel)]="form.clientName" placeholder="Nom du client" />
+            </div>
+
+            <div class="field">
+                <label>Budget</label>
+                <input class="p-inputtext w-full" type="number" min="0" [(ngModel)]="form.budget" placeholder="0.00" />
+            </div>
+
+            <div class="field span3">
+                <label>Description</label>
+                <textarea class="p-inputtext w-full" rows="3" [(ngModel)]="form.description" placeholder="Description du projet..."></textarea>
+            </div>
+
+            <div class="field">
+                <label>Date début</label>
+                <input class="p-inputtext w-full" type="date" [(ngModel)]="form.startDate" />
+            </div>
+
+            <div class="field">
+                <label>Date fin</label>
+                <input class="p-inputtext w-full" type="date" [(ngModel)]="form.endDate" />
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-sticky">
+        <p-button icon="pi pi-arrow-left" label="Retour" severity="danger" [outlined]="true" (onClick)="back()"></p-button>
+        <p-button icon="pi pi-save" label="Sauvegarder" (onClick)="save()"></p-button>
+    </div>
+</div>

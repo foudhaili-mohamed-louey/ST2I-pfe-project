@@ -1,0 +1,58 @@
+
+<!-- LOADING -->
+<div *ngIf="loading" class="card ui-card">
+  <div class="bar">Chargement...</div>
+  <div class="loading-msg">
+    <i class="pi pi-spin pi-spinner"></i>
+    Chargement des données...
+  </div>
+</div>
+
+<!-- NOT FOUND -->
+<div *ngIf="!loading && !role" class="card ui-card">
+  <div class="bar">Rôle introuvable</div>
+  <div class="loading-msg">
+    <i class="pi pi-exclamation-triangle" style="color:#dc2626"></i>
+    Aucun rôle trouvé.
+  </div>
+</div>
+
+<!-- DETAILS -->
+<div *ngIf="!loading && role">
+
+  <div class="card ui-card">
+    <div class="bar">Informations du rôle</div>
+
+    <div class="row">
+      <b>ID</b>
+      <span>{{ role.id }}</span>
+    </div>
+
+    <div class="row">
+      <b>Nom</b>
+      <span class="name-badge">{{ role.name }}</span>
+    </div>
+
+    <div class="row">
+      <b>Description</b>
+      <span>{{ role.description || '—' }}</span>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="details-footer">
+    <p-button icon="pi pi-pencil"
+              label="Modifier"
+              severity="info"
+              (onClick)="edit()">
+    </p-button>
+    <p-button icon="pi pi-arrow-left"
+              label="Retour"
+              severity="danger"
+              [outlined]="true"
+              (onClick)="back()">
+    </p-button>
+  </div>
+
+</div>

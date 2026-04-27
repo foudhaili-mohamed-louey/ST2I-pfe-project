@@ -1,0 +1,222 @@
+<p-toast position="top-right"></p-toast>
+
+<!-- ===== DELETE CONFIRM DIALOG ===== -->
+<div class="confirm-overlay" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+
+    <div class="confirm-header">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span>Confirmer la suppression</span>
+    </div>
+
+    <div class="confirm-user-info" *ngIf="userToDelete">
+      <span class="confirm-user-name">
+        {{ userToDelete.firstName }} {{ userToDelete.lastName }}
+      </span>
+      <span class="confirm-user-email">{{ userToDelete.email }}</span>
+    </div>
+
+    <div class="confirm-warning-box">
+      <strong>Attention — cette action est irréversible</strong>
+      <ul>
+        <li>Le compte utilisateur sera définitivement supprimé</li>
+        <li>Toutes les sessions actives seront terminées</li>
+        <li>Cette action ne peut pas être annulée</li>
+      </ul>
+    </div>
+
+    <div class="confirm-actions">
+      <p-button icon="pi pi-trash"
+                label="Supprimer"
+                severity="danger"
+                [loading]="deleting"
+                (onClick)="confirmDelete()">
+      </p-button>
+      <p-button icon="pi pi-times"
+                label="Annuler"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="deleting"
+                (onClick)="cancelDelete()">
+      </p-button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== FILTER CARD ===== -->
+<div class="card ui-card">
+    <div class="bar">Filtres de recherche</div>
+
+    <div class="body">
+        <div class="filter-grid">
+
+            <div class="field">
+                <input pInputText
+                       placeholder="Prénom"
+                       [(ngModel)]="filters.firstName" />
+            </div>
+
+            <div class="field">
+                <input pInputText
+                       placeholder="Nom"
+                       [(ngModel)]="filters.lastName" />
+            </div>
+
+            <div class="field">
+                <select class="p-inputtext" [(ngModel)]="filters.status">
+                    <option value="">Statut</option>
+                    <option value="active">Actif</option>
+                    <option value="inactive">Non Actif</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <p-button icon="pi pi-search"
+                      label="Rechercher"
+                      (onClick)="search()"
+                      severity="info">
+            </p-button>
+            <p-button icon="pi pi-refresh"
+                      label="Réinitialiser"
+                      severity="danger"
+                      [outlined]="true"
+                      (onClick)="reset()">
+            </p-button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TABLE CARD ===== -->
+<div class="card ui-card">
+    <div class="bar bar-row">
+        <div class="bar-title">Liste des utilisateurs</div>
+
+        <div class="bar-right">
+            <p-button icon="pi pi-plus"
+                      [rounded]="true"
+                      (onClick)="add()"
+                      styleClass="icon-btn"
+                      pTooltip="Ajouter un utilisateur">
+            </p-button>
+
+            <p-button icon="pi pi-upload"
+                      [rounded]="true"
+                      (onClick)="export()"
+                      styleClass="icon-btn export"
+                      pTooltip="Exporter CSV">
+            </p-button>
+
+            <div class="searchwrap">
+                <i class="pi pi-search"></i>
+                <input pInputText
+                       type="text"
+                       #globalFilter
+                       (input)="dt.filterGlobal(globalFilter.value, 'contains')"
+                       placeholder="Filtrer..." />
+            </div>
+        </div>
+    </div>
+
+    <p-table
+        #dt
+        [value]="rows"
+        [paginator]="true"
+        [rows]="10"
+        [loading]="loading"
+        [globalFilterFields]="['id','firstName','lastName','profession','email','roleName']">
+
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Prénom</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Vérification</th>
+                <th>Profession</th>
+                <th>Rôle</th>
+                <th>Niveau</th>
+                <th>Statut</th>
+                <th style="width: 180px">Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-u>
+            <tr>
+                <td>{{ u.firstName }}</td>
+                <td>{{ u.lastName }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+    <span class="verified-badge" *ngIf="u.emailVerified">
+        <i class="pi pi-check-circle"></i> Vérifié
+    </span>
+    <span class="unverified-badge" *ngIf="!u.emailVerified">
+        <i class="pi pi-clock"></i> En attente
+    </span>
+</td>
+                <td>{{ u.profession }}</td>
+
+                <td>
+                    <span class="role-badge" [class.system]="u.isSystemRole">
+                        {{ u.roleName || '—' }}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="level-badge">
+                        {{ u.roleLevel ?? '—' }}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status-badge"
+                          [class.active]="u.isActive"
+                          [class.inactive]="!u.isActive">
+                        {{ u.isActive ? 'Actif' : 'Inactif' }}
+                    </span>
+                </td>
+
+                <td class="actions-col">
+                    <p-button icon="pi pi-info-circle"
+                              [text]="true"
+                              (onClick)="details(u)"
+                              styleClass="action-btn info"
+                              pTooltip="Détails">
+                    </p-button>
+
+                    <p-button icon="pi pi-pencil"
+                              [text]="true"
+                              (onClick)="edit(u)"
+                              styleClass="action-btn edit"
+                              pTooltip="Modifier"
+                              [disabled]="u.isSystemRole">
+                    </p-button>
+
+                    <p-button icon="pi pi-trash"
+                              [text]="true"
+                              (onClick)="delete(u)"
+                              styleClass="action-btn del"
+                              pTooltip="Supprimer">
+                    </p-button>
+
+                    <p-button icon="pi pi-key"
+                              [text]="true"
+                              (onClick)="resetPassword(u)"
+                              styleClass="action-btn reset-pw"
+                              pTooltip="Réinitialiser mot de passe">
+                    </p-button>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="8" class="empty-msg">
+                    Aucun utilisateur trouvé.
+                </td>
+            </tr>
+        </ng-template>
+
+    </p-table>
+</div>

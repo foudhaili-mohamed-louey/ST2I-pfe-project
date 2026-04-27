@@ -1,0 +1,276 @@
+<p-toast></p-toast>
+
+<div class="wizard-shell">
+
+    <!-- ─── STEPPER HEADER ─────────────────────────────────────────────────── -->
+    <div class="stepper-header">
+        <div class="step-item" [class.active]="activeStep === 0" [class.done]="activeStep > 0">
+            <div class="step-circle">
+                <i class="pi" [ngClass]="activeStep > 0 ? 'pi-check' : 'pi-file-edit'"></i>
+            </div>
+            <span>Informations</span>
+        </div>
+        <div class="step-line" [class.done]="activeStep > 0"></div>
+        <div class="step-item" [class.active]="activeStep === 1" [class.done]="activeStep > 1">
+            <div class="step-circle">
+                <i class="pi" [ngClass]="activeStep > 1 ? 'pi-check' : 'pi-sitemap'"></i>
+            </div>
+            <span>Départements & Membres</span>
+        </div>
+        <div class="step-line" [class.done]="activeStep > 1"></div>
+        <div class="step-item" [class.active]="activeStep === 2">
+            <div class="step-circle">
+                <i class="pi pi-users"></i>
+            </div>
+            <span>Hiérarchie</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         STEP 1 — PROJECT INFO
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="card ui-card" *ngIf="activeStep === 0">
+        <div class="bar">Informations du projet</div>
+        <div class="body">
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label>Nom du projet <span class="required">*</span></label>
+                    <input pInputText [(ngModel)]="projectForm.name"
+                           placeholder="Ex: Projet Alpha" />
+                </div>
+
+                <div class="field">
+                    <label>Client</label>
+                    <input pInputText [(ngModel)]="projectForm.clientName"
+                           placeholder="Nom du client" />
+                </div>
+
+                <div class="field">
+                    <label>Budget (€)</label>
+                    <input pInputText type="number" min="0"
+                           [(ngModel)]="projectForm.budget"
+                           placeholder="0.00" />
+                </div>
+
+                <div class="field">
+                    <label>Date de début</label>
+                    <p-datepicker [(ngModel)]="projectForm.startDate"
+                        dateFormat="dd/mm/yy" [showIcon]="true"
+                        placeholder="jj/mm/aaaa">
+                    </p-datepicker>
+                </div>
+
+                <div class="field">
+                    <label>Date de fin</label>
+                    <p-datepicker [(ngModel)]="projectForm.endDate"
+                        dateFormat="dd/mm/yy" [showIcon]="true"
+                        placeholder="jj/mm/aaaa"
+                        [minDate]="projectForm.startDate ?? undefined">
+                    </p-datepicker>
+                </div>
+
+                <div class="field full">
+                    <label>Description</label>
+                    <textarea pTextarea [(ngModel)]="projectForm.description"
+                        rows="3" placeholder="Description du projet...">
+                    </textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <p-button label="Annuler" icon="pi pi-times"
+                    severity="secondary" [outlined]="true"
+                    (onClick)="cancel()">
+                </p-button>
+                <p-button label="Suivant" icon="pi pi-arrow-right"
+                    iconPos="right"
+                    [loading]="savingProject"
+                    [disabled]="!step1Valid()"
+                    (onClick)="submitStep1()">
+                </p-button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         STEP 2 — DEPARTMENTS & MEMBERS
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeStep === 1">
+
+        <!-- Department chips -->
+        <div class="card ui-card">
+            <div class="bar">Sélectionner les départements opérationnels</div>
+            <div class="body">
+                <div *ngIf="loadingDepts" class="loading-msg">
+                    <i class="pi pi-spin pi-spinner"></i> Chargement des départements...
+                </div>
+                <div class="dept-chips" *ngIf="!loadingDepts">
+                    <div *ngFor="let dept of departments"
+                        class="dept-chip"
+                        [class.selected]="isDepartmentSelected(dept)"
+                        (click)="onDepartmentToggle(dept)">
+                        <i class="pi" [ngClass]="isDepartmentSelected(dept) ? 'pi-check-circle' : 'pi-circle'"></i>
+                        <span>{{ dept.name }}</span>
+                        <small>{{ dept.code }}</small>
+                    </div>
+                    <div *ngIf="departments.length === 0" class="empty-msg">
+                        Aucun département opérationnel actif disponible.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users table — shown only when ≥1 department selected -->
+        <div class="card ui-card" *ngIf="selectedDepartments.length > 0">
+            <div class="bar bar-row">
+                <span class="bar-title">Membres disponibles</span>
+                <span class="bar-badge">{{ selectedUsers.length }} sélectionné(s)</span>
+            </div>
+            <div class="body">
+
+                <div *ngIf="loadingUsers.size > 0 || loadingRoles" class="loading-msg">
+                    <i class="pi pi-spin pi-spinner"></i> Chargement...
+                </div>
+
+                <table *ngIf="loadingUsers.size === 0 && !loadingRoles" class="users-table">
+                    <thead>
+                        <tr>
+                            <th style="width:44px"></th>
+                            <th>Utilisateur (ID)</th>
+                            <th>Département</th>
+                            <th>Code</th>
+                            <th>Rôle dans le projet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let user of allUsers"
+                            [class.row-selected]="isUserSelected(user)">
+
+                            <!-- checkbox cell -->
+                            <td (click)="toggleUserSelection(user)" style="cursor:pointer">
+                                <i class="pi"
+                                   [ngClass]="isUserSelected(user) ? 'pi-check-square' : 'pi-stop'"
+                                   [style.color]="isUserSelected(user)
+                                       ? 'var(--brand)'
+                                       : 'var(--text-color-secondary)'">
+                                </i>
+                            </td>
+
+                            <!-- info cells — click selects row -->
+                            <td (click)="toggleUserSelection(user)" style="cursor:pointer">
+                                {{ user.keycloakUserId }}
+                            </td>
+                            <td (click)="toggleUserSelection(user)" style="cursor:pointer">
+                                {{ user.departmentName }}
+                            </td>
+                            <td (click)="toggleUserSelection(user)" style="cursor:pointer">
+                                {{ user.departmentCode }}
+                            </td>
+
+                            <!-- role dropdown — stopPropagation so click doesn't toggle row -->
+                            <td (click)="$event.stopPropagation()">
+                                <select class="role-select"
+                                        [disabled]="!isUserSelected(user)"
+                                        [ngModel]="getUserRole(user.keycloakUserId)"
+                                        (ngModelChange)="setUserRole(user.keycloakUserId, $event ? +$event : null)">
+                                    <option [ngValue]="null">— Sélectionner —</option>
+                                    <option *ngFor="let role of projectRoles" [ngValue]="role.id">
+                                        {{ role.name }}
+                                    </option>
+                                </select>
+                                <!-- inline warning if user selected but no role chosen yet -->
+                                <small class="role-warn"
+                                    *ngIf="isUserSelected(user) && getUserRole(user.keycloakUserId) === null">
+                                    <i class="pi pi-exclamation-triangle"></i> Requis
+                                </small>
+                            </td>
+
+                        </tr>
+                        <tr *ngIf="allUsers.length === 0">
+                            <td colspan="5" class="empty-msg">
+                                Aucun utilisateur dans ces départements.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Step 2 footer -->
+        <div class="card ui-card">
+            <div class="body form-actions">
+                <p-button label="Annuler" icon="pi pi-times"
+                    severity="secondary" [outlined]="true"
+                    (onClick)="cancel()">
+                </p-button>
+                <p-button label="Suivant" icon="pi pi-arrow-right"
+                    iconPos="right"
+                    [loading]="assigningDepts"
+                    [disabled]="!step2Valid()"
+                    (onClick)="submitStep2()">
+                </p-button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         STEP 3 — HIERARCHY
+    ════════════════════════════════════════════════════════════════════════ -->
+    <div class="card ui-card" *ngIf="activeStep === 2">
+        <div class="bar">Définir la hiérarchie de l'équipe</div>
+        <div class="body">
+            <p class="hint">
+                Pour chaque membre, sélectionnez son superviseur.
+                Laissez vide si le membre est à la racine de l'équipe.
+            </p>
+
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Membre</th>
+                        <th>Rôle</th>
+                        <th>Superviseur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let member of teamMembers">
+                        <td>
+                            <span class="member-label">
+                                <i class="pi pi-user"></i>
+                                {{ getMemberLabel(member) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="role-chip">{{ member.projectRoleName || '—' }}</span>
+                        </td>
+                        <td>
+                            <select class="p-inputtext sup-select"
+                                [ngModel]="getSupervisorId(member.id)"
+                                (ngModelChange)="setSupervisor(member.id, $event ? +$event : null)">
+                                <option [ngValue]="null">— Aucun superviseur —</option>
+                                <option *ngFor="let opt of supervisorOptions(member.id)"
+                                    [ngValue]="opt.id">
+                                    {{ getMemberLabel(opt) }}
+                                </option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="form-actions">
+                <p-button label="Annuler" icon="pi pi-times"
+                    severity="secondary" [outlined]="true"
+                    (onClick)="cancel()">
+                </p-button>
+                <p-button label="Terminer" icon="pi pi-check"
+                    [loading]="buildingTeam"
+                    (onClick)="submitStep3()">
+                </p-button>
+            </div>
+        </div>
+    </div>
+
+</div>

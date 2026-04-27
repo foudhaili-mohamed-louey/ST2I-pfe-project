@@ -1,0 +1,121 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<!-- FILTER CARD -->
+<div class="card ui-card">
+    <div class="bar">Filtre de recherche</div>
+    <div class="body">
+        <div class="filter-grid">
+            <div class="field">
+                <input pInputText placeholder="Nom" [(ngModel)]="filters.name" />
+            </div>
+            <div class="field">
+                <input pInputText placeholder="Client" [(ngModel)]="filters.clientName" />
+            </div>
+            <div class="field">
+                <select class="p-inputtext w-full" [(ngModel)]="filters.status">
+                    <option [ngValue]="''">Tous les statuts</option>
+                    <option [ngValue]="ProjectStatus.DRAFT">Brouillon</option>
+                    <option [ngValue]="ProjectStatus.READY">Prêt</option>
+                    <option [ngValue]="ProjectStatus.RUNNING">En cours</option>
+                    <option [ngValue]="ProjectStatus.ENDED">Terminé</option>
+                </select>
+            </div>
+        </div>
+        <div class="actions">
+            <p-button icon="pi pi-search" label="Rechercher" (onClick)="search()"></p-button>
+            <p-button icon="pi pi-refresh" label="Réinitialiser" severity="danger" [outlined]="true" (onClick)="reset()"></p-button>
+        </div>
+    </div>
+</div>
+
+<!-- LIST CARD -->
+<div class="card ui-card">
+    <div class="bar bar-row">
+        <div class="bar-title">Liste des projets</div>
+        <div class="bar-right">
+            <p-button icon="pi pi-plus" [rounded]="true" (onClick)="add()" styleClass="icon-btn" pTooltip="Nouveau projet"></p-button>
+            <p-button icon="pi pi-upload" [rounded]="true" (onClick)="export()" styleClass="icon-btn export" pTooltip="Exporter CSV"></p-button>
+            <div class="searchwrap">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" #globalFilter
+                    (input)="dt.filterGlobal(globalFilter.value, 'contains')"
+                    placeholder="Filtrer parmi ces éléments..." />
+            </div>
+        </div>
+    </div>
+
+    <p-table #dt [value]="rows" [paginator]="true" [rows]="10" [loading]="loading"
+        [globalFilterFields]="['name', 'clientName', 'status', 'description']">
+
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Nom</th>
+                <th>Client</th>
+                <th>Statut</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th style="width: 220px">Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-p>
+            <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.clientName ?? '—' }}</td>
+                <td>
+                    <p-tag
+                        [value]="statusLabel(p.status)"
+                        [severity]="statusSeverity(p.status)">
+                    </p-tag>
+                </td>
+                <td>{{ p.startDate ?? '—' }}</td>
+                <td>{{ p.endDate ?? '—' }}</td>
+                <td class="actions-col">
+
+                    <!-- Always visible -->
+                    <p-button icon="pi pi-info-circle" [text]="true"
+                        (onClick)="details(p)" styleClass="action-btn info"
+                        pTooltip="Détails">
+                    </p-button>
+
+                    <!-- Disabled for ENDED -->
+                    <p-button icon="pi pi-pencil" [text]="true"
+                        (onClick)="edit(p)" styleClass="action-btn edit"
+                        [disabled]="!canEdit(p)"
+                        pTooltip="Modifier">
+                    </p-button>
+
+                    <!-- DRAFT → READY -->
+                    <p-button *ngIf="p.status === ProjectStatus.DRAFT"
+                        icon="pi pi-check" [text]="true"
+                        (onClick)="moveToReady(p)" styleClass="action-btn ready"
+                        pTooltip="Marquer Prêt">
+                    </p-button>
+
+                    <!-- READY → RUNNING -->
+                    <p-button *ngIf="p.status === ProjectStatus.READY"
+                        icon="pi pi-play" [text]="true"
+                        (onClick)="startProject(p)" styleClass="action-btn start"
+                        pTooltip="Démarrer">
+                    </p-button>
+
+                    <!-- RUNNING → ENDED -->
+                    <p-button *ngIf="p.status === ProjectStatus.RUNNING"
+                        icon="pi pi-stop-circle" [text]="true"
+                        (onClick)="endProject(p)" styleClass="action-btn stop"
+                        pTooltip="Terminer le projet">
+                    </p-button>
+
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="6" class="empty-msg">Aucun projet trouvé.</td>
+            </tr>
+        </ng-template>
+
+    </p-table>
+</div>

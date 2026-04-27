@@ -1,0 +1,158 @@
+<p-toast position="top-right"></p-toast>
+
+<!-- ===== FILTER CARD ===== -->
+<div class="card ui-card">
+  <div class="bar">Filtres de recherche</div>
+  <div class="body">
+    <div class="filter-grid">
+
+      <div class="field">
+        <input pInputText
+               placeholder="Nom du département"
+               [(ngModel)]="filters.name" />
+      </div>
+
+      <div class="field">
+        <input pInputText
+               placeholder="Code"
+               [(ngModel)]="filters.code" />
+      </div>
+
+      <div class="field">
+        <input pInputText
+               placeholder="Localisation"
+               [(ngModel)]="filters.location" />
+      </div>
+
+      <div class="field">
+        <select class="p-inputtext" [(ngModel)]="filters.status">
+          <option value="">Statut</option>
+          <option value="active">Actif</option>
+          <option value="inactive">Non Actif</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <select class="p-inputtext" [(ngModel)]="filters.type">
+          <option value="">Type</option>
+          <option value="OPERATIONAL">Opérationnel</option>
+          <option value="SUPPORT">Support</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <p-button icon="pi pi-search"
+                label="Rechercher"
+                (onClick)="search()"
+                severity="info">
+      </p-button>
+      <p-button icon="pi pi-refresh"
+                label="Réinitialiser"
+                severity="danger"
+                [outlined]="true"
+                (onClick)="reset()">
+      </p-button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TABLE CARD ===== -->
+<div class="card ui-card">
+  <div class="bar bar-row">
+    <div class="bar-title">Liste des départements</div>
+
+    <div class="bar-right">
+      <p-button icon="pi pi-plus"
+                [rounded]="true"
+                (onClick)="add()"
+                styleClass="icon-btn"
+                pTooltip="Ajouter un département">
+      </p-button>
+
+      <p-button icon="pi pi-upload"
+                [rounded]="true"
+                (onClick)="export()"
+                styleClass="icon-btn export"
+                pTooltip="Exporter CSV">
+      </p-button>
+
+      <div class="searchwrap">
+        <i class="pi pi-search"></i>
+        <input pInputText
+               type="text"
+               #globalFilter
+               (input)="dt.filterGlobal(globalFilter.value, 'contains')"
+               placeholder="Filtrer..." />
+      </div>
+    </div>
+  </div>
+
+  <p-table
+      #dt
+      [value]="rows"
+      [paginator]="true"
+      [rows]="10"
+      [loading]="loading"
+      [globalFilterFields]="['name','code','type']">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Code</th>
+        <th>Nom</th>
+        <th>Type</th>
+        <th style="width: 130px">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-d>
+      <tr>
+        <td>
+          <span class="code-badge">{{ d.code }}</span>
+        </td>
+        <td>{{ d.name }}</td>
+        <td>
+          <span class="type-badge"
+                [class.operational]="d.type === 'OPERATIONAL'"
+                [class.support]="d.type === 'SUPPORT'">
+            {{ d.type === 'OPERATIONAL' ? 'Opérationnel' : 'Support' }}
+          </span>
+        </td>
+
+        <td class="actions-col">
+          <p-button icon="pi pi-info-circle"
+                    [text]="true"
+                    (onClick)="details(d)"
+                    styleClass="action-btn info"
+                    pTooltip="Détails">
+          </p-button>
+
+          <p-button icon="pi pi-pencil"
+                    [text]="true"
+                    (onClick)="edit(d)"
+                    styleClass="action-btn edit"
+                    pTooltip="Modifier">
+          </p-button>
+
+          <p-button
+                    [icon]="d.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                    [text]="true"
+                    (onClick)="toggleActive(d)"
+                    [styleClass]="d.active ? 'action-btn deactivate' : 'action-btn activate'"
+                    [pTooltip]="d.active ? 'Désactiver' : 'Activer'">
+          </p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4" class="empty-msg">
+          Aucun département trouvé.
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+</div>
